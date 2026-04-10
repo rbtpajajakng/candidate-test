@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beam Analysis Plot</title>
 </head>
+<style>
+    canvas {
+        width: 50%;
+        margin-right: 1%;
+    }
+</style>
 <body>
     <form>
         <table>
@@ -56,6 +62,7 @@
     <canvas id="shear_force_plot"></canvas>
     <canvas id="bending_moment_plot"></canvas>
 
+    <script src="js/chart.js"></script>
     <script src="js/beam-analysis.js"></script>
     <script src="js/analysis-plotter.js"></script>
 
@@ -79,7 +86,8 @@
             beam.primarySpan    = floatVal('primarySpan');
             beam.secondarySpan  = floatVal('secondarySpan');
             beam.material       = new Material('No Name', {
-                EI : floatVal('EI')
+                EI: floatVal('EI'),
+                J2: floatVal('j2'),
             });
 
             var plotter = {
