@@ -51,23 +51,45 @@ class AnalysisPlotter {
                 fill: true,
             }]
         };
+
+        const theme = this.getChartThemes();
         
         const chartConfig = {
             type: 'line',
             data: chartData,
             options: {
+                elements: {
+                    line: {
+                        borderColor: theme.colorPrimary,
+                        backgroundColor: theme.colorPrimaryTransparent
+                    }
+                },
                 scales: {
                     x: {
                         type: 'linear',
                         title: {
                             display: true,
                             text: CHART_LABLES[this.container].xAxisLabel,
+                            font: {
+                                size: 14
+                            },
+                            color: theme.colorText
+                        },
+                        grid: {
+                            color: theme.colorTextMuted
                         }
                     },
                     y: {
                         title: {
                             display: true,
                             text: CHART_LABLES[this.container].yAxisLabel,
+                            font: {
+                                size: 14,
+                            },
+                            color: theme.colorText
+                        },
+                        grid: {
+                            color: theme.colorTextMuted
                         }
                     },
                 },
@@ -78,6 +100,10 @@ class AnalysisPlotter {
                     title: {
                         display: true,
                         text: CHART_LABLES[this.container].chartTitle,
+                        font: {
+                            size: 24,
+                        },
+                        color: theme.colorText
                     }
                 }
             }
@@ -89,5 +115,20 @@ class AnalysisPlotter {
             checkChart.destroy();
         }
         new Chart(chartCanvas, chartConfig);
+    }
+
+    getChartThemes() {
+        const body = window.getComputedStyle(document.body);
+        const colorText = body.getPropertyValue('--pico-color');
+        const colorTextMuted = body.getPropertyValue('--pico-muted-color');
+        const colorPrimary = body.getPropertyValue('--pico-primary');
+        const colorPrimaryTransparent = `${colorPrimary}80`;
+
+        return {
+            colorText,
+            colorTextMuted,
+            colorPrimary,
+            colorPrimaryTransparent
+        }
     }
 }

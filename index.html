@@ -110,7 +110,22 @@
             plotter.deflection.plot(deflectionData);
             plotter.shearForce.plot(shearForceData);
             plotter.bendingMoment.plot(bendingMomentData);
+
+            const deflectionCanvas = document.getElementById('deflection_plot');
+            deflectionCanvas.className = 'chart-canvas';
+            const shearForceCanvas = document.getElementById('shear_force_plot');
+            shearForceCanvas.className = 'chart-canvas';
+            const bendingMomentCanvas = document.getElementById('bending_moment_plot');
+            bendingMomentCanvas.className = 'chart-canvas';
         });
     </script>
+
+    <style>
+        .chart-canvas {
+            border: var(--pico-border-width) var(--pico-muted-border-color) solid;
+            border-radius: var(--pico-border-radius);
+            padding: var(--pico-spacing);
+        }
+    </style>
 </body>
 </html>
