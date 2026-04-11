@@ -1,5 +1,23 @@
 'use strict';
 
+const CHART_LABLES = {
+    deflection_plot: {
+        chartTitle: 'Deflection Plot',
+        xAxisLabel: 'Span (M)',
+        yAxisLabel: 'Bending Moment (kNm)',
+    },
+    shear_force_plot: {
+        chartTitle: 'Shear Force Plot',
+        xAxisLabel: 'Span (M)',
+        yAxisLabel: 'Shear Force (kN)',
+    },
+    bending_moment_plot: {
+        chartTitle: 'Bending Moment Plot',
+        xAxisLabel: 'Span (M)',
+        yAxisLabel: 'Deflection (mm)',
+    },
+}
+
 /**
  * Plot result from the beam analysis calculation into a graph
  */
@@ -8,37 +26,28 @@ class AnalysisPlotter {
         this.container = container;
     }
 
-    chartTitles = {
-        deflection_plot: {
-            chartLabel: 'Deflection Plot',
-            xAxisLabel: 'Span (M)',
-            yAxisLabel: 'Bending Moment (kNm)',
-        },
-        shear_force_plot: {
-            chartLabel: 'Shear Force Plot',
-            xAxisLabel: 'Span (M)',
-            yAxisLabel: 'Shear Force (kN)',
-        },
-        bending_moment_plot: {
-            chartLabel: 'Bending Moment Plot',
-            xAxisLabel: 'Span (M)',
-            yAxisLabel: 'Deflection (mm)',
-        },
-    }
-
     /**
      * Plot equation.
      *
-     * @param {Object{beam : Beam, load : float, points: Function}}  The equation data
+     * @param {Object{beam : Beam, load : float, equation: Function}}  The equation data
      */
     plot(data) {
         console.log('Plotting data : ', data);
+
+        const points = [];
+        const { primarySpan, secondarySpan } = data.beam;
+        const range = (primarySpan || 0) + (secondarySpan || 0);
+
+        for (let x = 0; x <= range; x++) {
+            const point = data.equation(x);
+            points.push(point);
+        }
 
         const chartCanvas = document.getElementById(this.container);
         
         const chartData = {
             datasets: [{
-                data: data.points,
+                data: points.flat(),
                 fill: true,
             }]
         };
@@ -49,15 +58,16 @@ class AnalysisPlotter {
             options: {
                 scales: {
                     x: {
+                        type: 'linear',
                         title: {
                             display: true,
-                            text: this.chartTitles[this.container].xAxisLabel,
+                            text: CHART_LABLES[this.container].xAxisLabel,
                         }
                     },
                     y: {
                         title: {
                             display: true,
-                            text: this.chartTitles[this.container].yAxisLabel,
+                            text: CHART_LABLES[this.container].yAxisLabel,
                         }
                     },
                 },
@@ -67,7 +77,7 @@ class AnalysisPlotter {
                     },
                     title: {
                         display: true,
-                        text: this.chartTitles[this.container].chartLabel,
+                        text: CHART_LABLES[this.container].chartTitle,
                     }
                 }
             }
@@ -76,7 +86,7 @@ class AnalysisPlotter {
         const checkChart = Chart.getChart(this.container);
 
         if (checkChart) {
-            checkChart.destroy();   
+            checkChart.destroy();
         }
         new Chart(chartCanvas, chartConfig);
     }

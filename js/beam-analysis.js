@@ -54,7 +54,7 @@ class BeamAnalysis {
             return {
                 beam: beam,
                 load: load,
-                points: analyzer.getDeflectionEquation(beam, load)
+                equation: analyzer.getDeflectionEquation(beam, load)
             };
         } else {
             throw new Error('Invalid condition');
@@ -67,7 +67,7 @@ class BeamAnalysis {
             return {
                 beam: beam,
                 load: load,
-                points: analyzer.getBendingMomentEquation(beam, load)
+                equation: analyzer.getBendingMomentEquation(beam, load)
             };
         } else {
             throw new Error('Invalid condition');
@@ -80,7 +80,7 @@ class BeamAnalysis {
             return {
                 beam: beam,
                 load: load,
-                points: analyzer.getShearForceEquation(beam, load)
+                equation: analyzer.getShearForceEquation(beam, load)
             };
         } else {
             throw new Error('Invalid condition');
@@ -110,48 +110,35 @@ BeamAnalysis.analyzer.simplySupported = class {
         this.load = load;
     }
     getDeflectionEquation(beam, load) {
-        const primarySpan = beam.primarySpan || 0;
-        const secondarySpan = beam.secondarySpan || 0;
-        const length = primarySpan + secondarySpan;
-        const convertedEi = beam.material.properties.EI / (1000**3);
-        const j2 = beam.material.properties.J2;
-        const points = [];
-        for (let index = 0; index <= length; index++) {
-            const point = {
-                x: index.toFixed(2),
-                y: -((load * index) / (24 * convertedEi) * (length**3 - 2 * length * index**2 + index**3)) * j2 * 1000,
+        return function (x) {
+            const {
+                length,
+                convertedEi,
+                j2
+            } = getCalculationVariables(beam, load);
+            return {
+                x: x,
+                y: -((load * x) / (24 * convertedEi) * (length**3 - 2 * length * x**2 + x**3)) * j2 * 1000,
             };
-            points.push(point);
-        }
-        return points;
+        };
     }
     getBendingMomentEquation(beam, load) {
-        const primarySpan = beam.primarySpan || 0;
-        const secondarySpan = beam.secondarySpan || 0;
-        const length = primarySpan + secondarySpan;
-        const points = [];
-        for (let index = 0; index <= length; index++) {
-            const point = {
-                x: index.toString(),
-                y: ((load * index / 2) * (length - index)) * -1,
+        return function (x) {
+            const { length } = getCalculationVariables(beam, load);
+            return {
+                x: x,
+                y: ((load * x / 2) * (length - x)) * -1,
             };
-            points.push(point);
-        }
-        return points;
+        };
     }
     getShearForceEquation(beam, load) {
-        const primarySpan = beam.primarySpan || 0;
-        const secondarySpan = beam.secondarySpan || 0;
-        const length = primarySpan + secondarySpan;
-        const points = [];
-        for (let index = 0; index <= length; index++) {
-            const point = {
-                x: index.toString(),
-                y: load * (length/2 - index),
+        return function (x) {
+            const { length } = getCalculationVariables(beam, load);
+            return {
+                x: x,
+                y: load * (length / 2 - x),
             };
-            points.push(point);
-        }
-        return points;
+        };
     }
 };
 
@@ -168,113 +155,111 @@ BeamAnalysis.analyzer.twoSpanUnequal = class {
         this.load = load;
     }
     getDeflectionEquation(beam, load) {
-        const {
-            primarySpan,
-            length,
-            r1,
-            r2,
-            convertedEi,
-            j2,
-        } = this.getCalculationVariables(beam, load);
-        const points = [];
-        
-        for (let index = 0; index <= length; index++) {
-            const point = {
-                x: index.toString(),
-                y: 0,
-            }
-            if (index > primarySpan) {
-                point.y = (
-                    (r1 * index / 6) * (index ** 2 - primarySpan ** 2) +
-                    (r2 * index / 6) * (index ** 2 - 3 * primarySpan * index + 3 * (primarySpan ** 2)) -
+        return function (x) {
+            const {
+                primarySpan,
+                r1,
+                r2,
+                convertedEi,
+                j2,
+            } = getCalculationVariables(beam, load);
+
+            let y = 0;
+            if (x > primarySpan) {
+                y = (
+                    (r1 * x / 6) * (x ** 2 - primarySpan ** 2) +
+                    (r2 * x / 6) * (x ** 2 - 3 * primarySpan * x + 3 * (primarySpan ** 2)) -
                     (r2 * (primarySpan ** 3) / 6) -
-                    (load * index / 24) * (index ** 3 - primarySpan ** 3)
+                    (load * x / 24) * (x ** 3 - primarySpan ** 3)
                 ) / convertedEi * j2 * 1000;
             }
             else {
-                point.y = (index / (24 * convertedEi)) * (4 * r1 * (index ** 2) - load * (index ** 3) + load * (primarySpan ** 3) - 4 * r1 * (primarySpan ** 2)) * j2 * 1000;
+                y = (
+                    x / (24 * convertedEi)) *
+                    (4 * r1 * (x ** 2) -
+                    load * (x ** 3) +
+                    load * (primarySpan ** 3) -
+                    4 * r1 * (primarySpan ** 2)
+                ) * j2 * 1000;
             }
 
-            points.push(point);
-        }
-
-        return points;
+            return {
+                x: x,
+                y: y
+            };
+        };
     }
     getBendingMomentEquation(beam, load) {
-        const {
-            primarySpan,
-            length,
-            r1,
-            r2
-        } = this.getCalculationVariables(beam, load); 
-        const points = [];
+        return function (x) {
+            const {
+                primarySpan,
+                r1,
+                r2,
+            } = getCalculationVariables(beam, load);
 
-        for (let index = 0; index <= length; index++) {
-            const point = {
-                x: index.toString(),
-                y: 0,
-            }
-            if (index > primarySpan) {
-                point.y = -((r1 * index + r2 * (index - primarySpan)) - (0.5 * load * (index ** 2)));
+            let y = 0;
+            if (x > primarySpan) {
+                y = -((r1 * x + r2 * (x - primarySpan)) - (0.5 * load * (x ** 2)));
             }
             else {
-                point.y = -(r1 * index - 0.5 * load * (index ** 2));
+                y = -(r1 * x - 0.5 * load * (x ** 2));
             }
-            points.push(point);
-        }
 
-        return points;
+            return {
+                x: x,
+                y: y
+            };
+        };
     }
     getShearForceEquation(beam, load) {
-        const {
-            primarySpan,
-            length,
-            r1,
-            r2
-        } = this.getCalculationVariables(beam, load);
-        const points = [];
-        
-        // Shear force from zero to primary span
-        for (let index = 0; index <= primarySpan; index++) {
-            const point = {
-                x: index.toString(),
-                y: r1 - (load * index),
+        return function (x) {
+            const {
+                primarySpan,
+                r1,
+                r2,
+            } = getCalculationVariables(beam, load);
+            
+            if (x === primarySpan) {
+                return [
+                    {
+                        x: x,
+                        y: r1 - (load * x),
+                    },
+                    {
+                        x: x,
+                        y: r1 + r2 - (load * x),
+                    }
+                ];
             }
-            points.push(point);
-        }
-
-        // shear force from primary span to end
-        for (let index = primarySpan; index <= length; index++) {
-            const point = {
-                x: index.toString(),
-                y: r1 + r2 - (load * index),
-            }
-            points.push(point);
-        }
-
-        return points;
-    }
-    getCalculationVariables(beam, load) {
-        const primarySpan = beam.primarySpan || 0;
-        const secondarySpan = beam.secondarySpan || 0;
-        const length = primarySpan + secondarySpan;
-        const convertedEi = beam.material.properties.EI / (1000**3)
-        const j2 = beam.material.properties.J2
-        const m1 = -((load * secondarySpan ** 3) + (load * primarySpan ** 3)) / (8 * length);
-        const r1 = m1 / primarySpan + load * primarySpan / 2;
-        const r3 = m1 / secondarySpan + load * secondarySpan / 2;
-        const r2 = load * primarySpan + load * secondarySpan - r1 - r3;
-
-        return {
-            primarySpan,
-            secondarySpan,
-            length,
-            convertedEi,
-            j2,
-            m1,
-            r1,
-            r2,
-            r3,
-        }
+            
+            const r2Value = x < primarySpan ? 0 : r2;
+            
+            return {
+                x: x,
+                y: r1 + r2Value - (load * x)
+            };
+        };
     }
 };
+
+function getCalculationVariables(beam, load) {
+    const { primarySpan, secondarySpan } = beam;
+    const length = (primarySpan || 0) + (secondarySpan || 0);
+    
+    const { EI, J2: j2 } = beam.material.properties;
+    const convertedEi = EI / (1000**3);
+    
+    const m1 = -((load * secondarySpan ** 3) + (load * primarySpan ** 3)) / (8 * length);
+    const r1 = m1 / primarySpan + load * primarySpan / 2;
+    const r3 = m1 / secondarySpan + load * secondarySpan / 2;
+    const r2 = load * primarySpan + load * secondarySpan - r1 - r3;
+
+    return {
+        primarySpan,
+        length,
+        convertedEi,
+        j2,
+        r1,
+        r2,
+    }
+}
