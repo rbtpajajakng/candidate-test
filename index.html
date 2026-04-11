@@ -3,64 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/pico.green.min.css">
     <title>Beam Analysis Plot</title>
 </head>
-<style>
-    canvas {
-        width: 50%;
-        margin-right: 1%;
-    }
-</style>
-<body>
-    <form>
-        <table>
-            <tr>
-                <td>Condition</td>
-                <td>
-                    <select name="condition" id="condition">
-                        <option value="simply-supported">Simply Supported</option>
-                        <option value="two-span-unequal">Two Span Unequal</option>
-                    </select>
-                </td>
-            </tr>
-            <tr>
-                <td>Load Force (w)</td>
-                <td><input type="text" id="w"> kN/m</td>
-            </tr>
-            <tr>
-                <td>Primary Span (L1)</td>
-                <td><input type="text" id="primarySpan" value="4"> m</td>
-            </tr>
-            <tr>
-                <td>Secondary Span (L2)</td>
-                <td><input type="text" id="secondarySpan" value=""> m</td>
-            </tr>
-            <tr>
-                <td colspan="2"><hr></td>
-            </tr>
-            <tr>
-                <td>j2</td>
-                <td><input type="text" id="j2" value="2"></td>
-            </tr>
-            <tr>
-                <td>Bending Stiffnes (EI)</td>
-                <td><input type="text" id="EI" value="3150000000000"> Nmm<sup>2</sup></td>
-            </tr>
-
-            <tr>
-                <td colspan="2"><hr></td>
-            </tr>
-
-            <tr>
-                <td colspan="2" style="text-align: center;">
+<body class="container">
+    <main>
+        <form style="margin-bottom: 2em;">
+            <fieldset>
+                <div class="grid">
+                    <div>Condition</div>
+                    <div>
+                        <select name="condition" id="condition">
+                            <option value="simply-supported">Simply Supported</option>
+                            <option value="two-span-unequal">Two Span Unequal</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid">
+                    <div>Load Force (w)</div>
+                    <div role="group">
+                        <input type="text" id="w">
+                        <input type="text" value="kN/m" style="width: 25%;" disabled>
+                    </div>
+                </div>
+                <div class="grid">
+                    <div>Primary Span (L1)</div>
+                    <div role="group">
+                        <input type="text" id="primarySpan" value="4">
+                        <input type="text" value="m" style="width: 25%;" disabled>
+                    </div>
+                </div>
+                <div class="grid">
+                    <div>Secondary Span (L2)</div>
+                    <div role="group">
+                        <input type="text" id="secondarySpan" value="">
+                        <input type="text" value="m" style="width: 25%;" disabled>
+                    </div>
+                </div>
+            </fieldset>
+            <hr>
+            <fieldset>
+                <div class="grid">
+                    <div>j2</div>
+                    <div><input type="text" id="j2" value="2"></div>
+                </div>
+                <div class="grid">
+                    <div>Bending Stiffnes (EI)</div>
+                    <div role="group">
+                        <input type="text" id="EI" value="3150000000000">
+                        <input type="text" value="Nmm&sup2" style="width: 25%;" disabled>
+                    </div>
+                </div>
+            </fieldset>
+            <hr>
+            <fieldset>
+                <div class="grid">
                     <button type="button" id="calculate">Calculate</button>
-                </td>
-            </tr>
-        </table>
-    </form>
-    <canvas id="deflection_plot"></canvas>
-    <canvas id="shear_force_plot"></canvas>
-    <canvas id="bending_moment_plot"></canvas>
+                </div>
+            </fieldset>
+        </form>
+    
+        <canvas id="deflection_plot" style="margin-bottom: 2em;"></canvas>
+        <canvas id="shear_force_plot" style="margin-bottom: 2em;"></canvas>
+        <canvas id="bending_moment_plot" style="margin-bottom: 2em;"></canvas>
+    </main>
 
     <script src="js/chart.js"></script>
     <script src="js/beam-analysis.js"></script>
